@@ -1,0 +1,6 @@
+.DS_Store
+_other_matching_projects/
+.venv/
+.ipynb_checkpoints/
+__pycache__/
+~$*

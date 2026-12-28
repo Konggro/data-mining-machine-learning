@@ -1,0 +1,53 @@
+df_clean = df2.copy()
+for col in numeric_cols:
+    Q1 = df_clean[col].quantile(0.25)
+    Q3 = df_clean[col].quantile(0.75)
+    IQR = Q3 - Q1
+    lower = Q1 - 1.5 * IQR
+    upper = Q3 + 1.5 * IQR
+
+    
+    df_clean = df_clean[(df_clean[col] >= lower) & (df_clean[col] <= upper)]
+
+df_removed = df_clean[(df_clean[col] < lower) | (df_clean[col] > upper)]
+
+
+print("\nЭхний мөрийн тоо:", len(df2))
+print("Цэвэрлэсний дараах мөрийн тоо:", len(df_clean))
+print("Outlier-уудыг хассан мөр:",df_removed)
+
+from sklearn.decomposition import PCA
+
+# PCA-д ашиглах тоон баганууд (df_clean дээр – outlier-гүй дата)
+pca_features = ["mpg", "cylinders", "displacement", "horsepower",
+                "weight", "weight_kg", "acceleration", "year", "origin"]
+
+X = df_clean[pca_features]
+
+# Хэрвээ өмнө нь z-нормчлосон df_norm_clean гэх мэт байхгүй бол,
+# PCA-ийн өмнө өөрөө normalize хийж болно (ихэнхдээ PCA-д зөвлөдөг).
+# Энд энгийн z-score normalization:
+X_norm = (X - X.mean()) / X.std()
+
+# 2 хэмжээст PCA
+pca = PCA(n_components=2)
+X_pca = pca.fit_transform(X_norm)
+
+
+
+
+# PCA үр дүнгээ DataFrame болгож хадгалах
+pca_df = pd.DataFrame(X_pca, columns=["PC1", "PC2"])
+print("\nPCA (2 хэмжээст) үр дүнгийн эхний 5 мөр:")
+print(pca_df.head())
+
+
+ 
+plt.figure(figsize=(8, 6))
+plt.scatter(pca_df["PC1"], pca_df["PC2"], s=10)
+plt.xlabel("PC1")
+plt.ylabel("PC2")
+plt.title("Autompg PCA (2 хэмжээст)")
+plt.tight_layout()
+plt.savefig("autompg_pca_2d.png")
+plt.close()
